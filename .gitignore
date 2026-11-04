@@ -1,0 +1,10 @@
+# Variables de entorno (credenciales)
+.env
+
+# Archivos de caché de Python
+__pycache__/
+*.pyc
+
+# Configuración de editor
+.vscode/
+.idea/
