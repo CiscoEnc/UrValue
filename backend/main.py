@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.mongo_api import router as mongo_router
 from backend.routes.suscripciones import router as suscripciones_router
+from backend.routes.sql_crud import router as sql_router
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -36,6 +37,7 @@ def health():
 
 app.include_router(mongo_router)
 app.include_router(suscripciones_router)
+app.include_router(sql_router)
 
 if FRONTEND_DIR.exists():
     app.mount("/frontend", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend")
