@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Proyecto BD</title>
+</head>
+<body>
+  <h2>Iniciar sesión</h2>
+  <form id="login-form">
+    <label>
+      Correo / Usuario:
+      <input type="text" id="usuario" required />
+    </label>
+    <br /><br />
+    <label>
+      Contraseña:
+      <input type="password" id="password" required />
+    </label>
+    <br /><br />
+    <button type="submit">Entrar</button>
+  </form>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Si ya tiene token, no necesita ver el login
+    redirigirSiAutenticado();
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      // Token temporal para avanzar sin depender aún del backend
+      guardarToken("token-prueba-desarrollo");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
