@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrValue - Panel Principal</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body class="dashboard-layout">
+    <header class="top-bar">
+        <div>
+            <h1>UrValue</h1>
+            <span class="badge-yellow">Arquitectura Híbrida · PostgreSQL + MongoDB</span>
+        </div>
+        <div>
+            <span id="userInfo" style="margin-right: 1rem; color: #fafaf9; font-weight: 500;"></span>
+            <button class="btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="box">
+        <h3>Sesión Activa (JWT Verificado)</h3>
+        <p id="userDetails" style="color: #fafaf9;"></p>
+        <p style="color: #a8a29e; font-size: 0.9rem; margin-bottom: 0;">
+            Aquí se integrarán los módulos CRUD relacionales y no relacionales del equipo.
+        </p>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('urvalue_token');
+        const user = JSON.parse(localStorage.getItem('urvalue_user') || 'null');
+
+        if (!token || !user) {
+            window.location.href = '/ui/login.html';
+        } else {
+            document.getElementById('userInfo').textContent = `${user.nombre} ${user.apellido}`;
+            document.getElementById('userDetails').textContent = `ID: ${user.usuario_id} | Correo: ${user.email} | Rol ID: ${user.rol_id}`;
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('urvalue_token');
+            localStorage.removeItem('urvalue_user');
+            window.location.href = '/ui/login.html';
+        }
+    </script>
+</body>
+</html>
