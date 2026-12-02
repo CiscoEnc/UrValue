@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Planes ZMG - Proyecto BD</title>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main style="padding: 0 20px; max-width: 960px;">
+    <h1>Planes y Suscripciones — Análisis Urbano ZMG</h1>
+    <p>Vista de prueba con datos <em>mock</em>. Más adelante enviará este flujo al backend dual (SQL + NoSQL).</p>
+
+    <div style="display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap;">
+      <section style="flex: 1; min-width: 280px;">
+        <h2>1. Elige un plan</h2>
+        <div id="lista-planes"></div>
+      </section>
+
+      <section style="flex: 1; min-width: 280px; border: 1px solid #ccc; padding: 16px; border-radius: 6px;">
+        <h2>2. Configura tu suscripción</h2>
+        <form id="form-plan">
+          <label style="display: block; margin-bottom: 12px;">
+            Periodicidad:
+            <select id="periodicidad">
+              <option value="mensual">Mensual</option>
+              <option value="anual">Anual (15% de descuento)</option>
+            </select>
+          </label>
+
+          <label style="display: block; margin-bottom: 12px;">
+            Alcance / Zona en la ZMG:
+            <select id="zona-zmg">
+              <option value="Toda la ZMG">Toda la ZMG</option>
+              <option value="Guadalajara y Zapopan">Guadalajara y Zapopan</option>
+              <option value="Tlaquepaque y Tonalá">Tlaquepaque y Tonalá</option>
+              <option value="Tlajomulco y El Salto">Tlajomulco y El Salto</option>
+            </select>
+          </label>
+
+          <label style="display: block; margin-bottom: 14px;">
+            Notas o enfoque de análisis (opcional):
+            <input type="text" id="notas-zmg" placeholder="Ej. Corredores de transporte o comercios" style="width: 100%; margin-top: 4px;" />
+          </label>
+
+          <hr />
+          <p><strong>Plan:</strong> <span id="resumen-plan"></span></p>
+          <p><strong>Periodicidad:</strong> <span id="resumen-periodicidad"></span></p>
+          <p><strong>Zona ZMG:</strong> <span id="resumen-zona"></span></p>
+          <p><strong>Total estimado:</strong> <span id="resumen-total"></span></p>
+
+          <button type="submit">Simular activación de suscripción</button>
+        </form>
+
+        <pre id="resultado-mock" style="display: none; background: #f4f4f4; padding: 12px; margin-top: 16px; overflow-x: auto;"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/sub.js"></script>
+  <script>
+    requerirAuth();
+    renderNavbar("planes");
+    inicializarSuscripcion();
+  </script>
+</body>
+</html>

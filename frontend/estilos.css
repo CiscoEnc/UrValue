@@ -1,29 +1,23 @@
-/* ==================================================================
-   estilos.css  -  diseño de la pantalla del CRUD de MongoDB
-
-   PARA CAMBIAR EL ASPECTO DEL SITIO, BASTA CON EDITAR LAS VARIABLES
-   DE ARRIBA (:root). Todo lo demás usa esos valores.
-   ================================================================== */
-
 :root {
-  /* Colores principales */
-  --color-principal: #00a84f;        /* botones y pestaña activa (verde UrValue) */
-  --color-principal-oscuro: #008a40; /* botones al pasar el mouse */
-  --color-encabezado: #a6a6a6;       /* barra de arriba */
-  --color-titulo-resalte: #00a84f;   /* palabra "Analytics" del título */
-  --color-peligro: #b91c1c;          /* botón Eliminar y mensajes de error */
+  /* Colores principales (Tema Amarillo UrValue) */
+  --color-principal: #facc15;
+  --color-principal-oscuro: #eab308;
+  --color-texto-en-principal: #0c0a09;
+  --color-encabezado: #1c1917;
+  --color-titulo-resalte: #facc15;
+  --color-peligro: #ef4444;
 
   /* Fondos y bordes */
-  --color-fondo: #ffffff;
-  --color-fondo-suave: #f3f4f6;      /* encabezado de la tabla y botones secundarios */
-  --color-borde: #d1d5db;
-  --color-texto: #111827;
-  --color-texto-suave: #4b5563;
+  --color-fondo: #0c0a09;
+  --color-fondo-suave: #1c1917;
+  --color-borde: #292524;
+  --color-texto: #fafaf9;
+  --color-texto-suave: #a8a29e;
 
   /* Forma y tipografía */
-  --fuente: "Segoe UI", Arial, sans-serif;
-  --radio: 6px;                      /* esquinas redondeadas de botones y campos */
-  --ancho-maximo: 1200px;            /* ancho del contenido */
+  --fuente: "Segoe UI", system-ui, Arial, sans-serif;
+  --radio: 8px;
+  --ancho-maximo: 1200px;
 }
 
 * { box-sizing: border-box; }
@@ -35,48 +29,96 @@ body {
   background: var(--color-fondo);
 }
 
-/* ---------- Encabezado (se puede borrar si el sitio ya tiene menú) ---------- */
-header {
+/* ---------- Encabezado y Navbar ---------- */
+header, #navbar nav {
   background: var(--color-encabezado);
+  border-bottom: 1px solid var(--color-borde);
   padding: 14px 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-header h1 { margin: 0; font-size: 22px; color: #fff; }
+
+header h1 { margin: 0; font-size: 22px; color: var(--color-texto); }
 header h1 span { color: var(--color-titulo-resalte); }
 
-main { max-width: var(--ancho-maximo); margin: 0 auto; padding: 20px 24px 40px; }
+#navbar a {
+  color: var(--color-texto);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radio);
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+
+#navbar a:hover, #navbar a.active {
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--color-principal);
+}
+
+#navbar button {
+  background: transparent;
+  color: var(--color-peligro);
+  border: 1px solid var(--color-peligro);
+  padding: 6px 12px;
+  border-radius: var(--radio);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#navbar button:hover {
+  background: var(--color-peligro);
+  color: #fff;
+}
+
+main { max-width: var(--ancho-maximo); margin: 0 auto; padding: 24px 24px 40px; }
+
+h1, h2, h3 { color: var(--color-principal); }
 
 /* ---------- Pestañas de colecciones ---------- */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .tabs button {
   border: 1px solid var(--color-borde);
-  background: var(--color-fondo);
+  background: var(--color-fondo-suave);
+  color: var(--color-texto);
   padding: 8px 14px;
   border-radius: var(--radio);
   cursor: pointer;
   font-size: 14px;
   font-family: inherit;
 }
-.tabs button:hover { background: var(--color-fondo-suave); }
-.tabs button.activa { background: var(--color-principal); border-color: var(--color-principal); color: #fff; }
+.tabs button:hover { border-color: var(--color-principal); }
+.tabs button.activa {
+  background: var(--color-principal);
+  border-color: var(--color-principal);
+  color: var(--color-texto-en-principal);
+  font-weight: 700;
+}
 
 /* ---------- Botones ---------- */
-.btn {
+.btn, button[type="submit"] {
   border: 0;
   background: var(--color-principal);
-  color: #fff;
+  color: var(--color-texto-en-principal);
+  font-weight: 700;
   padding: 8px 14px;
   border-radius: var(--radio);
   cursor: pointer;
   font-size: 14px;
   font-family: inherit;
+  transition: background 0.2s;
 }
-.btn:hover { background: var(--color-principal-oscuro); }
-.btn.sec { background: var(--color-fondo); color: var(--color-texto); border: 1px solid var(--color-borde); }
-.btn.sec:hover { background: var(--color-fondo-suave); }
-.btn.peligro { background: var(--color-peligro); }
+.btn:hover, button[type="submit"]:hover { background: var(--color-principal-oscuro); }
+.btn.sec {
+  background: var(--color-fondo-suave);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  font-weight: 500;
+}
+.btn.sec:hover { border-color: var(--color-principal); }
+.btn.peligro { background: var(--color-peligro); color: #fff; }
 .btn:disabled { opacity: .5; cursor: default; }
 
 /* ---------- Barra de arriba de la tabla ---------- */
@@ -84,34 +126,68 @@ main { max-width: var(--ancho-maximo); margin: 0 auto; padding: 20px 24px 40px; 
 .barra .info { color: var(--color-texto-suave); font-size: 14px; }
 
 /* ---------- Tabla ---------- */
-.tabla-caja { overflow-x: auto; border: 1px solid var(--color-borde); border-radius: 8px; }
+.tabla-caja {
+  overflow-x: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-fondo-suave);
+}
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td {
-  text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb;
-  vertical-align: top; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: top;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-th { background: var(--color-fondo-suave); position: sticky; top: 0; }
-tbody tr:hover { background: #f9fafb; }
+th {
+  background: #292524;
+  color: var(--color-principal);
+  position: sticky;
+  top: 0;
+}
+tbody tr:hover { background: rgba(250, 204, 21, 0.06); }
 td.acciones { white-space: nowrap; }
 td.acciones button { margin-right: 4px; padding: 4px 10px; font-size: 12px; }
-.vacio { padding: 24px; text-align: center; color: #6b7280; }
+.vacio { padding: 24px; text-align: center; color: var(--color-texto-suave); }
 .pie { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 
 /* ---------- Avisos ---------- */
 .aviso { padding: 10px 14px; border-radius: var(--radio); margin-bottom: 12px; font-size: 14px; display: none; }
-.aviso.error { display: block; background: #fee2e2; color: var(--color-peligro); border: 1px solid #fecaca; }
-.aviso.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.aviso.error { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid var(--color-peligro); }
+.aviso.ok { display: block; background: rgba(74, 222, 128, 0.15); color: #86efac; border: 1px solid #4ade80; }
 
-/* ---------- Ventana del formulario ---------- */
-.fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .4); display: none; align-items: flex-start; justify-content: center; padding: 30px 12px; overflow: auto; }
+/* ---------- Ventana del formulario / Tarjetas ---------- */
+.fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); display: none; align-items: flex-start; justify-content: center; padding: 30px 12px; overflow: auto; }
 .fondo.abierto { display: flex; }
-.panel { background: var(--color-fondo); border-radius: 10px; width: 100%; max-width: 560px; padding: 20px; }
+.panel, .card-box {
+  background: var(--color-fondo-suave);
+  border: 1px solid var(--color-borde);
+  border-top: 3px solid var(--color-principal);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 560px;
+  padding: 20px;
+}
 .panel h2 { margin: 0 0 14px; font-size: 18px; }
-label { display: block; font-size: 13px; margin: 10px 0 4px; font-weight: 600; }
-label small { font-weight: 400; color: #6b7280; margin-left: 6px; }
+label { display: block; font-size: 13px; margin: 10px 0 4px; font-weight: 600; color: var(--color-texto-suave); }
+label small { font-weight: 400; color: var(--color-texto-suave); margin-left: 6px; }
 input, select, textarea {
-  width: 100%; padding: 8px 10px; border: 1px solid var(--color-borde);
-  border-radius: var(--radio); font-size: 14px; font-family: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 14px;
+  font-family: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-principal);
 }
 textarea { font-family: Consolas, monospace; font-size: 13px; min-height: 90px; }
 .error-campo { color: var(--color-peligro); font-size: 13px; margin-top: 10px; display: none; }
