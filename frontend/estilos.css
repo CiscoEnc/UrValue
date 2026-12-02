@@ -1,0 +1,118 @@
+/* ==================================================================
+   estilos.css  -  diseño de la pantalla del CRUD de MongoDB
+
+   PARA CAMBIAR EL ASPECTO DEL SITIO, BASTA CON EDITAR LAS VARIABLES
+   DE ARRIBA (:root). Todo lo demás usa esos valores.
+   ================================================================== */
+
+:root {
+  /* Colores principales */
+  --color-principal: #00a84f;        /* botones y pestaña activa (verde UrValue) */
+  --color-principal-oscuro: #008a40; /* botones al pasar el mouse */
+  --color-encabezado: #a6a6a6;       /* barra de arriba */
+  --color-titulo-resalte: #00a84f;   /* palabra "Analytics" del título */
+  --color-peligro: #b91c1c;          /* botón Eliminar y mensajes de error */
+
+  /* Fondos y bordes */
+  --color-fondo: #ffffff;
+  --color-fondo-suave: #f3f4f6;      /* encabezado de la tabla y botones secundarios */
+  --color-borde: #d1d5db;
+  --color-texto: #111827;
+  --color-texto-suave: #4b5563;
+
+  /* Forma y tipografía */
+  --fuente: "Segoe UI", Arial, sans-serif;
+  --radio: 6px;                      /* esquinas redondeadas de botones y campos */
+  --ancho-maximo: 1200px;            /* ancho del contenido */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+/* ---------- Encabezado (se puede borrar si el sitio ya tiene menú) ---------- */
+header {
+  background: var(--color-encabezado);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header h1 { margin: 0; font-size: 22px; color: #fff; }
+header h1 span { color: var(--color-titulo-resalte); }
+
+main { max-width: var(--ancho-maximo); margin: 0 auto; padding: 20px 24px 40px; }
+
+/* ---------- Pestañas de colecciones ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tabs button {
+  border: 1px solid var(--color-borde);
+  background: var(--color-fondo);
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+.tabs button:hover { background: var(--color-fondo-suave); }
+.tabs button.activa { background: var(--color-principal); border-color: var(--color-principal); color: #fff; }
+
+/* ---------- Botones ---------- */
+.btn {
+  border: 0;
+  background: var(--color-principal);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+.btn:hover { background: var(--color-principal-oscuro); }
+.btn.sec { background: var(--color-fondo); color: var(--color-texto); border: 1px solid var(--color-borde); }
+.btn.sec:hover { background: var(--color-fondo-suave); }
+.btn.peligro { background: var(--color-peligro); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Barra de arriba de la tabla ---------- */
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.barra .info { color: var(--color-texto-suave); font-size: 14px; }
+
+/* ---------- Tabla ---------- */
+.tabla-caja { overflow-x: auto; border: 1px solid var(--color-borde); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb;
+  vertical-align: top; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+th { background: var(--color-fondo-suave); position: sticky; top: 0; }
+tbody tr:hover { background: #f9fafb; }
+td.acciones { white-space: nowrap; }
+td.acciones button { margin-right: 4px; padding: 4px 10px; font-size: 12px; }
+.vacio { padding: 24px; text-align: center; color: #6b7280; }
+.pie { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+/* ---------- Avisos ---------- */
+.aviso { padding: 10px 14px; border-radius: var(--radio); margin-bottom: 12px; font-size: 14px; display: none; }
+.aviso.error { display: block; background: #fee2e2; color: var(--color-peligro); border: 1px solid #fecaca; }
+.aviso.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+/* ---------- Ventana del formulario ---------- */
+.fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .4); display: none; align-items: flex-start; justify-content: center; padding: 30px 12px; overflow: auto; }
+.fondo.abierto { display: flex; }
+.panel { background: var(--color-fondo); border-radius: 10px; width: 100%; max-width: 560px; padding: 20px; }
+.panel h2 { margin: 0 0 14px; font-size: 18px; }
+label { display: block; font-size: 13px; margin: 10px 0 4px; font-weight: 600; }
+label small { font-weight: 400; color: #6b7280; margin-left: 6px; }
+input, select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--color-borde);
+  border-radius: var(--radio); font-size: 14px; font-family: inherit;
+}
+textarea { font-family: Consolas, monospace; font-size: 13px; min-height: 90px; }
+.error-campo { color: var(--color-peligro); font-size: 13px; margin-top: 10px; display: none; }
+.botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
