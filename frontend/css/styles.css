@@ -1,0 +1,130 @@
+:root {
+    --bg-main: #0c0a09;
+    --bg-card: #1c1917;
+    --bg-input: #0c0a09;
+    --border-color: #292524;
+    --accent-yellow: #facc15;
+    --accent-yellow-hover: #eab308;
+    --accent-yellow-soft: rgba(250, 204, 21, 0.14);
+    --text-main: #fafaf9;
+    --text-muted: #a8a29e;
+    --text-on-yellow: #0c0a09;
+    --danger: #ef4444;
+    --success: #4ade80;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.auth-layout {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--accent-yellow);
+    padding: 2.25rem 2rem;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.brand-title {
+    margin: 0 0 0.3rem 0;
+    color: var(--accent-yellow);
+    text-align: center;
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.brand-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin: 0 0 1.6rem 0;
+}
+
+label {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    padding: 0.75rem 0.85rem;
+    margin-top: 0.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent-yellow);
+    box-shadow: 0 0 0 3px var(--accent-yellow-soft);
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 0.85rem;
+    margin-top: 1.6rem;
+    background-color: var(--accent-yellow);
+    color: var(--text-on-yellow);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-yellow-hover);
+}
+
+.btn-primary:active {
+    transform: scale(0.99);
+}
+
+.msg {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-height: 1.25rem;
+}
+
+.link {
+    text-align: center;
+    margin-top: 1.35rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.link a {
+    color: var(--accent-yellow);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.link a:hover {
+    text-decoration: underline;
+}
