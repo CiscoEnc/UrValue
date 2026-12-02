@@ -1,61 +1,62 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UrValue - Iniciar Sesión</title>
-    <link rel="stylesheet" href="/ui/styles.css">
+    <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="auth-layout">
     <div class="card">
         <h2 class="brand-title">UrValue</h2>
         <p class="brand-subtitle">Inicia sesión en tu cuenta</p>
-        <form id="loginForm">
+        <form id="login-form">
             <label>Correo electrónico</label>
-            <input type="email" id="email" placeholder="correo@urvalue.com" required>
+            <input type="email" id="usuario" placeholder="correo@urvalue.com" required />
 
             <label>Contraseña</label>
-            <input type="password" id="password" placeholder="••••••••" required>
+            <input type="password" id="password" placeholder="••••••••" required />
 
             <button type="submit" class="btn-primary">Entrar</button>
         </form>
         <div id="mensaje" class="msg"></div>
-        <div class="link">¿No tienes cuenta? <a href="/ui/register.html">Regístrate aquí</a></div>
+        <div class="link">¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></div>
     </div>
 
+    <script src="js/auth.js"></script>
     <script>
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msgDiv = document.getElementById('mensaje');
-            msgDiv.style.color = '#facc15';
-            msgDiv.textContent = 'Verificando credenciales...';
+        redirigirSiAutenticado();
 
-            const payload = {
-                email: document.getElementById('email').value,
-                password: document.getElementById('password').value
-            };
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msgDiv = document.getElementById("mensaje");
+            msgDiv.style.color = "#facc15";
+            msgDiv.textContent = "Verificando credenciales...";
 
             try {
-                const res = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: document.getElementById("usuario").value,
+                        password: document.getElementById("password").value
+                    })
                 });
                 const data = await res.json();
 
                 if (res.ok) {
-                    localStorage.setItem('urvalue_token', data.access_token);
-                    localStorage.setItem('urvalue_user', JSON.stringify(data.usuario));
-                    msgDiv.style.color = '#4ade80';
-                    msgDiv.textContent = '¡Bienvenido! Entrando...';
-                    setTimeout(() => window.location.href = '/ui/dashboard.html', 800);
+                    guardarToken(data.access_token);
+                    localStorage.setItem("urvalue_user", JSON.stringify(data.usuario));
+                    msgDiv.style.color = "#4ade80";
+                    msgDiv.textContent = "¡Bienvenido! Entrando...";
+                    setTimeout(() => window.location.href = "index.html", 700);
                 } else {
-                    msgDiv.style.color = '#ef4444';
-                    msgDiv.textContent = data.detail || 'Credenciales incorrectas';
+                    msgDiv.style.color = "#ef4444";
+                    msgDiv.textContent = data.detail || "Credenciales incorrectas";
                 }
             } catch (err) {
-                msgDiv.style.color = '#ef4444';
-                msgDiv.textContent = 'Error de conexión con el servidor';
+                msgDiv.style.color = "#ef4444";
+                msgDiv.textContent = "Error de conexión con el servidor";
             }
         });
     </script>

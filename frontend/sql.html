@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Módulo SQL - Proyecto BD</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .nota { font-size: 14px; color: var(--color-texto-suave); margin: 0 0 12px; }
+    .etiqueta-trigger { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;
+                        background: #fef3c7; color: #92400e; margin-left: 6px; }
+    .barra input { padding: 6px 10px; border: 1px solid var(--color-borde); border-radius: var(--radio); }
+  </style>
+  </head>
+<body>
+  <div id="navbar"></div>
+
+  <main style="padding: 0 20px;">
+    <h1>Módulo CRUD PostgreSQL</h1>
+        <div class="tabs" id="tabs"></div>
+    <p class="nota" id="nota"></p>
+
+    <div class="barra">
+      <div class="info" id="info"></div>
+      <div>
+        <input type="search" id="buscar" placeholder="Buscar por título o zona" style="display:none">
+        <button class="btn" id="btnNuevo">Nuevo registro</button>
+      </div>
+    </div>
+  
+    <div class="aviso" id="aviso"></div>
+
+    <div class="tabla-caja"><table id="tabla"></table></div>
+    <div class="pie">
+      <button class="btn sec" id="btnAnt">Anterior</button>
+      <button class="btn sec" id="btnSig">Siguiente</button>
+    </div>
+  </main>
+  <div class="fondo" id="fondo">
+    <div class="panel">
+      <h2 id="tituloForm"></h2>
+      <form id="form" novalidate></form>
+      <div class="error-campo" id="errorForm"></div>
+      <div class="botones">
+        <button type="button" class="btn sec" id="btnCancelar">Cancelar</button>
+        <button type="button" class="btn" id="btnGuardar">Guardar</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    requerirAuth();
+    renderNavbar("sql");
+       const API = "";
+    const POR_PAGINA = 20;
+
+    const TABLAS = {
+      propiedades: {
+        titulo: "Propiedades", ruta: "propiedades", pk: "propiedad_id", buscar: true,
+        nota: "CRUD completo. PostgreSQL valida precio > 0, superficie > 0 y que el agente y la zona existan.",
+        columnas: [["propiedad_id", "ID"], ["titulo", "Título"], ["precio", "Precio", "dinero"],
+                   ["superficie_m2", "m²"], ["zona", "Zona"], ["municipio", "Municipio"], ["agente", "Agente"]],
+        campos: [
+          { n: "titulo", e: "Título", t: "text", req: true },
+          { n: "precio", e: "Precio (MXN)", t: "number", req: true },
+          { n: "superficie_m2", e: "Superficie m²", t: "number" },
+          { n: "zona_id", e: "Zona", t: "select", cat: "zonas", req: true },
+          { n: "agente_id", e: "Agente", t: "select", cat: "agentes", req: true },
+        ],
+      },
+      pagos: {
+        titulo: "Pagos", ruta: "pagos", pk: "pago_id",
+        nota: "CRUD completo. Un pago que ya tiene factura en el historial no se puede borrar (llave foránea RESTRICT).",
+        columnas: [["pago_id", "ID"], ["usuario", "Usuario"], ["plan", "Plan"], ["monto", "Monto", "dinero"],
+                   ["fecha_creacion", "Fecha", "fecha"], ["facturado", "Facturado", "bool"]],
+        campos: [
+          { n: "suscripcion_id", e: "Suscripción", t: "select", cat: "suscripciones", req: true },
+          { n: "monto", e: "Monto (MXN)", t: "number", req: true },
+        ],
+      },
+      historial: {
+        titulo: "Historial de pagos", ruta: "historial-pagos", pk: "historial_pago_id", trigger: true,
+        nota: "Protegida por el trigger trg_historial_pagos_solo_insercion: puedes insertar, pero Editar y Eliminar deben ser rechazados por PostgreSQL.",
+        columnas: [["historial_pago_id", "ID"], ["pago_id", "Pago"], ["monto", "Monto", "dinero"],
+                   ["factura_url", "Factura"], ["fecha_pago", "Fecha pago", "fecha"]],
+        campos: [
+          { n: "pago_id", e: "Pago (solo los que aún no tienen factura)", t: "select", cat: "pagos_sin_factura", req: true, fijoAlEditar: true },
+          { n: "factura_url", e: "URL de la factura", t: "text" },
+        ],
+      },
+      auditoria: {
+        titulo: "Auditoría", ruta: "auditoria", pk: "evento_id", trigger: true,
+        nota: "Protegida por el trigger trg_auditoria_solo_insercion: puedes insertar, pero Editar y Eliminar deben ser rechazados por PostgreSQL.",
+        columnas: [["evento_id", "ID"], ["usuario", "Usuario"], ["accion", "Acción"], ["fecha_creacion", "Fecha", "fecha"]],
+        campos: [
+          { n: "usuario_id", e: "Usuario", t: "select", cat: "usuarios", req: true },
+          { n: "accion", e: "Acción (ej. EDITAR_PROPIEDAD)", t: "text", req: true },
+        ],
+      },
+    };
+
+    let actual = "propiedades";
+    let pagina = 0;
+    let total = 0;
+    let catalogos = null;
+    let editando = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(metodo, ruta, cuerpo) {
+      const headers = { "Content-Type": "application/json" };
+      const token = obtenerToken();
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const resp = await fetch(`${API}/api/sql/${ruta}`, {
+        method: metodo, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      });
+      const datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw { status: resp.status, ...leerError(datos) };
+      return datos;
+    }
+
+    function leerError(datos) {
+      const d = datos.detail;
+      if (d && typeof d === "object" && !Array.isArray(d)) return { origen: d.origen, mensaje: d.mensaje };
+      if (Array.isArray(d)) return { origen: "validacion", mensaje: d.map(x => `${x.loc.at(-1)}: ${x.msg}`).join(" · ") };
+      return { origen: "api", mensaje: d || "Error desconocido" };
+    }
+
+    function aviso(texto, tipo) {
+      const a = $("aviso");
+      a.textContent = texto;
+      a.className = "aviso " + (tipo || "");
+      a.style.display = texto ? "block" : "none";
+    }
+
+    function mensajeError(e) {
+      if (e.origen === "trigger") return "🛡️ Bloqueado por un trigger de PostgreSQL: " + e.mensaje;
+      return `Error ${e.status || ""}: ${e.mensaje || e}`;
+    }
+
+    function pintarTabs() {
+      $("tabs").innerHTML = "";
+      for (const [clave, t] of Object.entries(TABLAS)) {
+        const b = document.createElement("button");
+        b.innerHTML = t.titulo + (t.trigger ? '<span class="etiqueta-trigger">trigger</span>' : "");
+        if (clave === actual) b.className = "activa";
+        b.onclick = () => { actual = clave; pagina = 0; $("buscar").value = ""; aviso(""); pintarTabs(); cargar(); };
+        $("tabs").appendChild(b);
+      }
+      const t = TABLAS[actual];
+      $("nota").textContent = t.nota;
+      $("buscar").style.display = t.buscar ? "" : "none";
+    }
+
+    function formato(valor, tipo) {
+      if (valor === null || valor === undefined) return "—";
+      if (tipo === "dinero") return "$" + Number(valor).toLocaleString("es-MX", { minimumFractionDigits: 2 });
+      if (tipo === "fecha") return new Date(valor).toLocaleString("es-MX");
+      if (tipo === "bool") return valor ? "Sí" : "No";
+      return valor;
+    }
+
+    async function cargar() {
+      const t = TABLAS[actual];
+      const q = new URLSearchParams({ limite: POR_PAGINA, desde: pagina * POR_PAGINA });
+      if (t.buscar && $("buscar").value.trim()) q.set("buscar", $("buscar").value.trim());
+      $("tabla").innerHTML = '<tr><td class="vacio">Cargando…</td></tr>';
+      try {
+        const r = await api("GET", `${t.ruta}?${q}`);
+        total = r.total;
+        pintarTabla(r.datos);
+      } catch (e) {
+        $("tabla").innerHTML = "";
+        aviso(mensajeError(e), "error");
+      }
+    }
+
+    function pintarTabla(filas) {
+      const t = TABLAS[actual];
+      const tabla = $("tabla");
+      tabla.innerHTML = "";
+
+      const thead = tabla.createTHead().insertRow();
+      for (const [, encabezado] of t.columnas) thead.insertCell().outerHTML = `<th>${encabezado}</th>`;
+      thead.insertCell().outerHTML = "<th>Acciones</th>";
+
+      const tbody = tabla.createTBody();
+      if (!filas.length) {
+        tbody.innerHTML = `<tr><td class="vacio" colspan="${t.columnas.length + 1}">Sin registros</td></tr>`;
+      }
+      for (const fila of filas) {
+        const tr = tbody.insertRow();
+        for (const [campo, , tipo] of t.columnas) tr.insertCell().textContent = formato(fila[campo], tipo);
+        const acciones = tr.insertCell();
+        acciones.className = "acciones";
+
+        const bEditar = document.createElement("button");
+        bEditar.className = "btn sec"; bEditar.textContent = "Editar";
+        bEditar.onclick = () => abrirForm(fila);
+
+        const bBorrar = document.createElement("button");
+        bBorrar.className = "btn peligro"; bBorrar.textContent = "Eliminar";
+        bBorrar.onclick = () => eliminar(fila);
+
+        acciones.append(bEditar, bBorrar);
+      }
+
+      const inicio = total ? pagina * POR_PAGINA + 1 : 0;
+      $("info").textContent = `${inicio}–${pagina * POR_PAGINA + filas.length} de ${total} registros`;
+      $("btnAnt").disabled = pagina === 0;
+      $("btnSig").disabled = (pagina + 1) * POR_PAGINA >= total;
+    }
+
+    async function asegurarCatalogos(forzar) {
+      if (!catalogos || forzar) catalogos = await api("GET", "catalogos");
+    }
+
+    async function abrirForm(fila) {
+      const t = TABLAS[actual];
+      editando = fila || null;
+      $("errorForm").textContent = "";
+      $("tituloForm").textContent = (fila ? "Editar " : "Nuevo en ") + t.titulo.toLowerCase() + (fila ? ` #${fila[t.pk]}` : "");
+      try { await asegurarCatalogos(true); } catch (e) { aviso(mensajeError(e), "error"); return; }
+
+      const form = $("form");
+      form.innerHTML = "";
+      for (const c of t.campos) {
+        const label = document.createElement("label");
+        label.textContent = c.e + (c.req ? " *" : "");
+        let input;
+        if (c.t === "select") {
+          input = document.createElement("select");
+          input.innerHTML = '<option value="">— Selecciona —</option>';
+          const opciones = [...catalogos[c.cat]];
+          if (fila && fila[c.n] != null && !opciones.some(o => String(o.id) === String(fila[c.n]))) {
+            opciones.unshift({ id: fila[c.n], texto: `#${fila[c.n]} (actual)` });
+          }
+          for (const o of opciones) input.add(new Option(o.texto, o.id));
+        } else {
+          input = document.createElement("input");
+          input.type = c.t;
+          if (c.t === "number") input.step = "0.01";
+        }
+        input.name = c.n;
+        if (fila && fila[c.n] != null) input.value = fila[c.n];
+        label.appendChild(input);
+        form.appendChild(label);
+      }
+      $("fondo").classList.add("abierto");
+    }
+
+    function cerrarForm() { $("fondo").classList.remove("abierto"); editando = null; }
+
+    function leerForm() {
+      const t = TABLAS[actual];
+      const datos = {};
+      for (const c of t.campos) {
+        let v = $("form").elements[c.n].value.trim();
+        if (v === "") {
+          if (c.req) throw `El campo "${c.e}" es obligatorio`;
+          datos[c.n] = null;
+          continue;
+        }
+        if (c.t === "number" || (c.t === "select" && c.cat !== "usuarios")) v = Number(v);
+        datos[c.n] = v;
+      }
+      return datos;
+    }
+
+    async function guardar() {
+      const t = TABLAS[actual];
+      let datos;
+      try { datos = leerForm(); } catch (msg) { $("errorForm").textContent = msg; return; }
+      $("btnGuardar").disabled = true;
+      try {
+        if (editando) {
+          await api("PUT", `${t.ruta}/${editando[t.pk]}`, datos);
+          aviso(`Registro #${editando[t.pk]} actualizado`, "ok");
+        } else {
+          const nuevo = await api("POST", t.ruta, datos);
+          aviso(`Registro #${nuevo[t.pk]} creado`, "ok");
+          pagina = 0;
+        }
+        cerrarForm();
+        cargar();
+      } catch (e) {
+        if (e.origen === "trigger") { cerrarForm(); aviso(mensajeError(e), "error"); }
+        else $("errorForm").textContent = mensajeError(e);
+      } finally {
+        $("btnGuardar").disabled = false;
+      }
+    }
+
+    async function eliminar(fila) {
+      const t = TABLAS[actual];
+      const id = fila[t.pk];
+      if (!confirm(`¿Eliminar el registro #${id} de ${t.titulo}?`)) return;
+      try {
+        await api("DELETE", `${t.ruta}/${id}`);
+        aviso(`Registro #${id} eliminado`, "ok");
+        cargar();
+      } catch (e) {
+        aviso(mensajeError(e), "error");
+      }
+    }
+
+    $("btnNuevo").onclick = () => abrirForm(null);
+    $("btnCancelar").onclick = cerrarForm;
+    $("btnGuardar").onclick = guardar;
+    $("btnAnt").onclick = () => { if (pagina > 0) { pagina--; cargar(); } };
+    $("btnSig").onclick = () => { pagina++; cargar(); };
+    let espera;
+    $("buscar").oninput = () => { clearTimeout(espera); espera = setTimeout(() => { pagina = 0; cargar(); }, 300); };
+
+    pintarTabs();
+    cargar();
+  </script>
+</body>
+</html>

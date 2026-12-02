@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Inicio - Proyecto BD</title>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main style="padding: 0 20px;">
+    <h1>Bienvenido al panel del proyecto</h1>
+    <p>La ruta está protegida: si borras <code>jwt_token</code> en localStorage y recargas, te enviará al login.</p>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    requerirAuth();
+    renderNavbar("inicio");
+  </script>
+</body>
+</html>

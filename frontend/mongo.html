@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrValue - CRUD MongoDB</title>
+<!-- Todo el diseño (colores, fuente, tamaños) está en estilos.css.
+     Para cambiar el aspecto basta con editar las variables de ese archivo. -->
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<!-- Encabezado: si el sitio ya tiene su propio menú, se puede borrar esta línea -->
+<header><h1>UrValue <span>Analytics</span> - Datos documentales (MongoDB)</h1></header>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="barra">
+    <div class="info" id="info"></div>
+    <button class="btn" id="btnNuevo">Nuevo documento</button>
+  </div>
+
+  <div class="aviso" id="aviso"></div>
+
+  <div class="tabla-caja"><table id="tabla"></table></div>
+  <div class="pie">
+    <button class="btn sec" id="btnAnt">Anterior</button>
+    <button class="btn sec" id="btnSig">Siguiente</button>
+  </div>
+</main>
+
+<div class="fondo" id="fondo">
+  <div class="panel">
+    <h2 id="tituloForm"></h2>
+    <form id="form" novalidate></form>
+    <div class="error-campo" id="errorForm"></div>
+    <div class="botones">
+      <button type="button" class="btn sec" id="btnCancelar">Cancelar</button>
+      <button type="button" class="btn" id="btnGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Direccion del backend. Vacio = el mismo servidor que sirve esta pagina.
+// Si el frontend corre aparte, poner por ejemplo "http://localhost:8000".
+const API = "";
+
+// Token JWT que guarda la pantalla de login (se manda en cada peticion)
+function token() {
+  try { return localStorage.getItem("jwt_token") || localStorage.getItem("token") || localStorage.getItem("access_token") || ""; }
+  catch (e) { return ""; }
+}
+
+// Definicion de cada coleccion: campos del formulario y columnas de la tabla
+const COLECCIONES = {
+  logs_auditoria: { titulo: "Auditoría", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "accion", t: "texto", ayuda: "Ej. CREAR_PROPIEDAD" },
+    { n: "entidad", t: "texto", ayuda: "Ej. propiedades" },
+    { n: "entidad_id", t: "texto", ayuda: "Id del registro afectado", opcional: true },
+    { n: "detalle", t: "json", ayuda: "Objeto JSON", opcional: true, por_defecto: "{}" },
+    { n: "ip", t: "texto", opcional: true },
+    { n: "fecha", t: "fecha" } ] },
+  logs_acceso: { titulo: "Accesos", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "evento", t: "lista", opciones: ["login_ok", "login_fallido", "logout"] },
+    { n: "ip", t: "texto", opcional: true },
+    { n: "user_agent", t: "texto", opcional: true },
+    { n: "fecha", t: "fecha" } ] },
+  reportes_contenido: { titulo: "Reportes", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "zona_id", t: "numero", ayuda: "Id de una zona de PostgreSQL" },
+    { n: "titulo", t: "texto" },
+    { n: "secciones", t: "json", ayuda: 'Lista: [{"titulo":"Resumen","contenido":"..."}]', opcional: true, por_defecto: "[]" },
+    { n: "indicadores", t: "json", ayuda: 'Lista: [{"codigo":"SEG_01","valor":8.5}]', opcional: true, por_defecto: "[]" },
+    { n: "fecha_creacion", t: "fecha" } ] },
+  caracteristicas: { titulo: "Características", campos: [
+    { n: "propiedad_id", t: "numero", ayuda: "Id de una propiedad de PostgreSQL (uno por propiedad)" },
+    { n: "tipo", t: "lista", opciones: ["casa", "departamento", "terreno", "local"] },
+    { n: "atributos", t: "json", ayuda: "Objeto JSON, cambia según el tipo", por_defecto: "{}" },
+    { n: "etiquetas", t: "json", ayuda: 'Lista: ["nuevo","seguro"]', opcional: true, por_defecto: "[]" },
+    { n: "fecha_actualizacion", t: "fecha", opcional: true } ] },
+  resenas_propiedad: { titulo: "Reseñas", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "propiedad_id", t: "numero", ayuda: "Id de una propiedad de PostgreSQL" },
+    { n: "calificacion", t: "numero", ayuda: "Entero de 1 a 5" },
+    { n: "comentario", t: "texto", opcional: true },
+    { n: "etiquetas", t: "json", ayuda: 'Lista: ["seguro","ruidoso"]', opcional: true, por_defecto: "[]" },
+    { n: "respuestas", t: "json", ayuda: 'Lista: [{"usuario_id":"...","texto":"..."}]', opcional: true, por_defecto: "[]" },
+    { n: "fecha", t: "fecha" } ] },
+  historial_busquedas: { titulo: "Búsquedas", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "filtros", t: "json", ayuda: 'Objeto: {"municipio":"Zapopan","precio_max":2000000}', por_defecto: "{}" },
+    { n: "resultados", t: "numero", ayuda: "Cantidad de resultados", opcional: true },
+    { n: "fecha", t: "fecha" } ] },
+  alertas: { titulo: "Alertas", campos: [
+    { n: "usuario_id", t: "texto", ayuda: "UUID de un usuario de PostgreSQL" },
+    { n: "tipo", t: "lista", opciones: ["zona_nueva", "bajada_precio", "pago", "sistema"] },
+    { n: "mensaje", t: "texto" },
+    { n: "datos", t: "json", ayuda: "Objeto JSON con datos extra", opcional: true, por_defecto: "{}" },
+    { n: "leida", t: "bool" },
+    { n: "fecha", t: "fecha" } ] },
+};
+
+const LIMITE = 15;
+let actual = "logs_auditoria";
+let pagina = 0;
+let total = 0;
+let items = [];
+let editando = null; // _id del documento que se edita, o null si es nuevo
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- utilidades ----------
+function mostrarAviso(tipo, texto) {
+  const a = $("aviso");
+  a.className = "aviso " + tipo;
+  a.textContent = texto;
+  if (tipo === "ok") setTimeout(() => { a.className = "aviso"; }, 3000);
+}
+
+async function pedir(metodo, ruta, cuerpo) {
+  const cab = { "Content-Type": "application/json" };
+  if (token()) cab["Authorization"] = "Bearer " + token();
+  let r;
+  try {
+    r = await fetch(API + ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  } catch (e) {
+    throw new Error("No se pudo conectar con el servidor");
+  }
+  let datos = null;
+  try { datos = await r.json(); } catch (e) { /* sin cuerpo */ }
+  if (!r.ok) {
+    let msg = datos && datos.detail ? datos.detail : "Error " + r.status;
+    if (Array.isArray(msg)) msg = msg.map((m) => m.msg).join("; ");
+    throw new Error(msg);
+  }
+  return datos;
+}
+
+function resumen(valor) {
+  if (valor === null || valor === undefined) return "";
+  if (typeof valor === "object") return JSON.stringify(valor);
+  return String(valor);
+}
+
+// ISO 8601 (UTC) -> valor para <input type="datetime-local"> en hora local
+function isoAInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+// ---------- tabs ----------
+function dibujarTabs() {
+  const cont = $("tabs");
+  cont.textContent = "";
+  Object.keys(COLECCIONES).forEach((nombre) => {
+    const b = document.createElement("button");
+    b.textContent = COLECCIONES[nombre].titulo + " (" + nombre + ")";
+    if (nombre === actual) b.className = "activa";
+    b.onclick = () => { actual = nombre; pagina = 0; dibujarTabs(); cargar(); };
+    cont.appendChild(b);
+  });
+}
+
+// ---------- tabla ----------
+async function cargar() {
+  $("aviso").className = "aviso";
+  try {
+    const d = await pedir("GET", "/api/mongo/" + actual + "?limit=" + LIMITE + "&skip=" + pagina * LIMITE);
+    total = d.total;
+    items = d.items;
+  } catch (e) {
+    items = []; total = 0;
+    mostrarAviso("error", e.message);
+  }
+  dibujarTabla();
+}
+
+function dibujarTabla() {
+  const campos = COLECCIONES[actual].campos;
+  const t = $("tabla");
+  t.textContent = "";
+  const desde = total === 0 ? 0 : pagina * LIMITE + 1;
+  const hasta = Math.min((pagina + 1) * LIMITE, total);
+  $("info").textContent = total + " documentos. Mostrando " + desde + " a " + hasta;
+  $("btnAnt").disabled = pagina === 0;
+  $("btnSig").disabled = (pagina + 1) * LIMITE >= total;
+
+  if (items.length === 0) {
+    const f = t.insertRow(); const c = f.insertCell();
+    c.className = "vacio"; c.textContent = "No hay documentos en esta colección";
+    return;
+  }
+  const cab = t.createTHead().insertRow();
+  ["_id"].concat(campos.map((c) => c.n)).concat(["Acciones"]).forEach((h) => {
+    const th = document.createElement("th"); th.textContent = h; cab.appendChild(th);
+  });
+  const cuerpo = t.createTBody();
+  items.forEach((doc) => {
+    const f = cuerpo.insertRow();
+    f.insertCell().textContent = doc._id;
+    campos.forEach((c) => {
+      const td = f.insertCell(); td.textContent = resumen(doc[c.n]); td.title = resumen(doc[c.n]);
+    });
+    const ac = f.insertCell(); ac.className = "acciones";
+    const be = document.createElement("button"); be.className = "btn sec"; be.textContent = "Editar";
+    be.onclick = () => abrirForm(doc);
+    const bd = document.createElement("button"); bd.className = "btn peligro"; bd.textContent = "Eliminar";
+    bd.onclick = () => eliminar(doc);
+    ac.appendChild(be); ac.appendChild(bd);
+  });
+}
+
+// ---------- formulario ----------
+function abrirForm(doc) {
+  editando = doc ? doc._id : null;
+  $("tituloForm").textContent = (doc ? "Editar documento en " : "Nuevo documento en ") + actual;
+  $("errorForm").style.display = "none";
+  const form = $("form");
+  form.textContent = "";
+  COLECCIONES[actual].campos.forEach((c) => {
+    const lab = document.createElement("label");
+    lab.textContent = c.n + (c.opcional ? " " : "");
+    if (c.ayuda || c.opcional) {
+      const s = document.createElement("small");
+      s.textContent = (c.opcional ? "(opcional) " : "") + (c.ayuda || "");
+      lab.appendChild(s);
+    }
+    let campo;
+    if (c.t === "lista" || c.t === "bool") {
+      campo = document.createElement("select");
+      (c.t === "bool" ? ["false", "true"] : c.opciones).forEach((o) => { const op = document.createElement("option"); op.value = o; op.textContent = o; campo.appendChild(op); });
+    } else if (c.t === "json") {
+      campo = document.createElement("textarea");
+    } else {
+      campo = document.createElement("input");
+      campo.type = c.t === "fecha" ? "datetime-local" : (c.t === "numero" ? "number" : "text");
+    }
+    campo.id = "campo_" + c.n;
+    const v = doc ? doc[c.n] : undefined;
+    if (c.t === "fecha") {
+      campo.value = v ? isoAInput(v) : (doc ? "" : isoAInput(new Date().toISOString()));
+    } else if (c.t === "json") {
+      campo.value = v !== undefined ? JSON.stringify(v, null, 2) : (c.por_defecto || "");
+    } else if (v !== undefined && v !== null) {
+      campo.value = v;
+    }
+    form.appendChild(lab); form.appendChild(campo);
+  });
+  $("fondo").classList.add("abierto");
+}
+
+function cerrarForm() { $("fondo").classList.remove("abierto"); }
+
+function leerFormulario() {
+  const doc = {};
+  for (const c of COLECCIONES[actual].campos) {
+    const crudo = $("campo_" + c.n).value.trim();
+    if (crudo === "") {
+      if (c.opcional) continue;
+      throw new Error("El campo " + c.n + " es obligatorio");
+    }
+    if (c.t === "bool") {
+      doc[c.n] = crudo === "true";
+    } else if (c.t === "numero") {
+      const n = Number(crudo);
+      if (!Number.isInteger(n)) throw new Error(c.n + " debe ser un número entero");
+      doc[c.n] = n;
+    } else if (c.t === "json") {
+      try { doc[c.n] = JSON.parse(crudo); }
+      catch (e) { throw new Error(c.n + " no es un JSON válido"); }
+    } else if (c.t === "fecha") {
+      doc[c.n] = new Date(crudo).toISOString();
+    } else if (c.n === "entidad_id" && /^\d+$/.test(crudo)) {
+      doc[c.n] = Number(crudo);
+    } else {
+      doc[c.n] = crudo;
+    }
+  }
+  return doc;
+}
+
+async function guardar() {
+  const err = $("errorForm");
+  err.style.display = "none";
+  let doc;
+  try { doc = leerFormulario(); }
+  catch (e) { err.textContent = e.message; err.style.display = "block"; return; }
+  try {
+    if (editando) await pedir("PUT", "/api/mongo/" + actual + "/" + editando, doc);
+    else await pedir("POST", "/api/mongo/" + actual, doc);
+  } catch (e) { err.textContent = e.message; err.style.display = "block"; return; }
+  cerrarForm();
+  mostrarAviso("ok", editando ? "Documento actualizado" : "Documento creado");
+  if (!editando) pagina = 0;
+  cargar();
+}
+
+async function eliminar(doc) {
+  if (!confirm("¿Eliminar este documento?\n" + doc._id)) return;
+  try {
+    await pedir("DELETE", "/api/mongo/" + actual + "/" + doc._id);
+    mostrarAviso("ok", "Documento eliminado");
+    if (items.length === 1 && pagina > 0) pagina--;
+    cargar();
+  } catch (e) { mostrarAviso("error", e.message); }
+}
+
+$("btnNuevo").onclick = () => abrirForm(null);
+$("btnCancelar").onclick = cerrarForm;
+$("btnGuardar").onclick = guardar;
+$("btnAnt").onclick = () => { if (pagina > 0) { pagina--; cargar(); } };
+$("btnSig").onclick = () => { pagina++; cargar(); };
+
+dibujarTabs();
+cargar();
+</script>
+</body>
+</html>
