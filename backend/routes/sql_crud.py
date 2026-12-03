@@ -47,7 +47,7 @@ PG_CONFIG = {
 # los endpoints quedan protegidos con JWT sin cambiar nada aqui.
 # ---------------------------------------------------------------------
 try:
-    from backend.auth import get_current_user as exigir_usuario  # noqa: F401
+    from backend.routes.auth import verificar_token as exigir_usuario
 except ImportError:
     def exigir_usuario():
         return None
