@@ -51,7 +51,7 @@ def registrar_usuario(datos: RegistroRequest):
     conn = get_pg()
     cur = conn.cursor()
     try:
-        cur.execute("SELECT usuario_id FROM usuarios WHERE email = %s;", (datos.email,))
+        cur.execute("SELECT usuario_id FROM usuarios WHERE LOWER(email) = LOWER(%s);", (datos.email,))
         if cur.fetchone():
             raise HTTPException(status_code=400, detail="El correo electrónico ya está registrado")
 
@@ -89,7 +89,7 @@ def iniciar_sesion(datos: LoginRequest):
         cur.execute("""
             SELECT usuario_id, rol_id, nombre, apellido, email, password_hash, activo
             FROM usuarios
-            WHERE email = %s;
+            WHERE LOWER(email) = LOWER(%s);
         """, (datos.email,))
         usuario = cur.fetchone()
 
