@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://127.0.0.1:5000/api";
+const API_BASE_URL = "/api"; 
 const TOKEN_PRUEBA_ZMG = "token_prueba_zmg";
 
 const PLANES_RESPALDO_ZMG = [
@@ -178,4 +178,3 @@ function inicializarSuscripcion() {
   document.getElementById("form-plan").addEventListener("submit", enviarSuscripcion);
 }
 
-document.addEventListener("DOMContentLoaded", inicializarSuscripcion);
