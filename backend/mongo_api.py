@@ -55,7 +55,7 @@ PG_CONFIG = {
 # (debe levantar HTTPException 401 si no hay token valido).
 # ---------------------------------------------------------------------
 try:
-        from backend.routes.auth import verificar_token as exigir_usuario
+    from backend.routes.auth import verificar_token as exigir_usuario
     AUTH_CONECTADA = True
 except ImportError:
     AUTH_CONECTADA = False
