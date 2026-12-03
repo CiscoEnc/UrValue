@@ -1,7 +1,7 @@
 import os
 import random
 import uuid
-import bcrypt
+from argon2 import PasswordHasher
 import psycopg2
 from psycopg2.extras import execute_values
 from faker import Faker
@@ -18,10 +18,8 @@ DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
     "port": int(os.getenv("DB_PORT", 5432))
 }
-
-def generate_bcrypt_hash(password: str = "Password123!") -> str:
-    salt = bcrypt.gensalt(rounds=10)
-    return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
+def generate_password_hash(password: str = "Password123!") -> str:
+    return PasswordHasher().hash(password)
 
 def main():
     print("Conectando a la base de datos PostgreSQL...")
@@ -31,7 +29,7 @@ def main():
     print("Iniciando el proceso de Seeding...")
     
     try:
-        hashed_password = generate_bcrypt_hash("Password123!")
+        hashed_password = generate_password_hash("Password123!")
 
         # ------------------------------------------------------------------
         # MODULO 1: USUARIOS Y SEGURIDAD
