@@ -30,7 +30,6 @@ class RegistroRequest(BaseModel):
     email: EmailStr
     password: str
     telefono: str | None = None
-    rol_id: int | None = None
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -56,14 +55,11 @@ def registrar_usuario(datos: RegistroRequest):
         if cur.fetchone():
             raise HTTPException(status_code=400, detail="El correo electrónico ya está registrado")
 
-        rol_id = datos.rol_id
-        if rol_id is None:
-            cur.execute("SELECT rol_id FROM roles ORDER BY rol_id ASC LIMIT 1;")
-            rol_row = cur.fetchone()
-            if not rol_row:
-                raise HTTPException(status_code=500, detail="No hay roles configurados en la tabla roles")
-            rol_id = rol_row["rol_id"]
-
+                cur.execute("SELECT rol_id FROM roles WHERE nombre = 'Cliente';")
+        rol_row = cur.fetchone()
+        if not rol_row:
+            raise HTTPException(status_code=500, detail="No existe el rol Cliente")
+        rol_id = rol_row["rol_id"]
         password_hash = hashear_password(datos.password)
 
         cur.execute("""
