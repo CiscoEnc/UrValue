@@ -55,7 +55,7 @@ def registrar_usuario(datos: RegistroRequest):
         if cur.fetchone():
             raise HTTPException(status_code=400, detail="El correo electrónico ya está registrado")
 
-                cur.execute("SELECT rol_id FROM roles WHERE nombre = 'Cliente';")
+        cur.execute("SELECT rol_id FROM roles WHERE nombre = 'Cliente';")
         rol_row = cur.fetchone()
         if not rol_row:
             raise HTTPException(status_code=500, detail="No existe el rol Cliente")
