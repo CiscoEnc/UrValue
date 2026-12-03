@@ -44,7 +44,7 @@ CREATE TABLE usuarios (
     nombre         VARCHAR(100) NOT NULL,
     apellido       VARCHAR(100) NOT NULL,
     email          VARCHAR(255) NOT NULL UNIQUE,
-    password_hash  VARCHAR(255) NOT NULL,   -- hash bcrypt, nunca texto plano
+    password_hash  VARCHAR(255) NOT NULL,   -- hash argon2id, nunca texto plano
     telefono       VARCHAR(20),
     activo         BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_creacion TIMESTAMP NOT NULL DEFAULT NOW(),
