@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
-import bcrypt
+from backend.seguridad import hashear_password, verificar_password, necesita_rehash
 import jwt
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -64,8 +64,7 @@ def registrar_usuario(datos: RegistroRequest):
                 raise HTTPException(status_code=500, detail="No hay roles configurados en la tabla roles")
             rol_id = rol_row["rol_id"]
 
-        salt = bcrypt.gensalt()
-        password_hash = bcrypt.hashpw(datos.password.encode("utf-8"), salt).decode("utf-8")
+            password_hash = hashear_password(datos.password)
 
         cur.execute("""
             INSERT INTO usuarios (rol_id, nombre, apellido, email, password_hash, telefono)
@@ -102,13 +101,12 @@ def iniciar_sesion(datos: LoginRequest):
             raise HTTPException(status_code=401, detail="Credenciales incorrectas")
         if not usuario["activo"]:
             raise HTTPException(status_code=403, detail="La cuenta está desactivada")
-
-        es_valida = bcrypt.checkpw(
-            datos.password.encode("utf-8"),
-            usuario["password_hash"].encode("utf-8")
-        )
-        if not es_valida:
+        if not verificar_password(usuario["password_hash"], datos.password):
             raise HTTPException(status_code=401, detail="Credenciales incorrectas")
+        if necesita_rehash(usuario["password_hash"]):
+            cur.execute("UPDATE usuarios SET password_hash = %s WHERE usuario_id = %s;",
+                        (hashear_password(datos.password), usuario["usuario_id"]))
+            conn.commit()
 
         expiracion = datetime.now(timezone.utc) + timedelta(hours=4)
         token_payload = {
