@@ -64,7 +64,7 @@ def registrar_usuario(datos: RegistroRequest):
                 raise HTTPException(status_code=500, detail="No hay roles configurados en la tabla roles")
             rol_id = rol_row["rol_id"]
 
-            password_hash = hashear_password(datos.password)
+   password_hash = hashear_password(datos.password)
 
         cur.execute("""
             INSERT INTO usuarios (rol_id, nombre, apellido, email, password_hash, telefono)
