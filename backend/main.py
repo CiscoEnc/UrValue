@@ -10,6 +10,8 @@ from backend.routes.suscripciones import router as suscripciones_router
 from backend.routes.sql_crud import router as sql_router
 from backend.routes.auth import router as auth_router
 BASE_DIR = Path(__file__).resolve().parent.parent
+from backend.routes.analytics import router as analytics_router
+
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 app = FastAPI(title="UrValue Analytics - Backend ZMG")
@@ -34,7 +36,7 @@ app.add_middleware(
 def health():
     return {"status": "ok", "servicio": "backend-zmg"}
 
-
+app.include_router(analytics_router)
 app.include_router(mongo_router)
 app.include_router(suscripciones_router)
 app.include_router(sql_router)
