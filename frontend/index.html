@@ -1,16 +1,264 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="stylesheet" href="estilos.css" />
   <meta charset="UTF-8" />
-  <title>Inicio - Proyecto BD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrValue - Comparador de Zonas e Inteligencia Inmobiliaria</title>
+  <link rel="stylesheet" href="estilos.css" />
+  <style>
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .hero-header h1 { margin: 0 0 6px 0; font-size: 1.8rem; }
+    .hero-header p { margin: 0; color: var(--color-texto-suave); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--color-fondo-suave);
+      border: 1px solid var(--color-borde);
+      border-left: 4px solid var(--color-principal);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--color-texto-suave); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--color-texto); margin: 6px 0 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--color-principal); }
+
+    .section-card {
+      background: var(--color-fondo-suave);
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      margin: 0 0 6px 0;
+      font-size: 1.25rem;
+      color: var(--color-principal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-desc { margin: 0 0 18px 0; font-size: 0.9rem; color: var(--color-texto-suave); }
+
+    /* Comparador */
+    .compare-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+    .vs-badge {
+      background: var(--color-principal);
+      color: var(--color-texto-en-principal);
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .zone-box {
+      background: var(--color-fondo);
+      border: 1px solid var(--color-borde);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .zone-box.winner { border-color: var(--color-principal); box-shadow: 0 0 0 1px var(--color-principal); }
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--color-borde);
+      padding-bottom: 12px;
+    }
+    .zone-score-pill {
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--color-principal);
+      border: 1px solid var(--color-principal);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .metric-row { margin-bottom: 12px; }
+    .metric-top { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-bg { width: 100%; height: 8px; background: #292524; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--color-principal); border-radius: 999px; transition: width 0.4s ease; }
+    .bar-fill.alt { background: #38bdf8; }
+
+    .infra-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-borde);
+    }
+    .pill {
+      background: #1c1917;
+      border: 1px solid var(--color-borde);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--color-texto-suave);
+    }
+    .pill strong { color: var(--color-texto); }
+
+    /* Oportunidades / Propiedades */
+    .props-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .prop-card {
+      background: var(--color-fondo);
+      border: 1px solid var(--color-borde);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge-oportunidad {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-bajo { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+    .badge-alto { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+
+    @media (max-width: 768px) {
+      .compare-selectors { grid-template-columns: 1fr; text-align: center; }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div id="navbar"></div>
 
-  <main style="padding: 0 20px;">
-    <h1>Bienvenido al panel del proyecto</h1>
-    <p>La ruta está protegida: si borras <code>jwt_token</code> en localStorage y recargas, te enviará al login.</p>
+  <main>
+    <div class="hero-header">
+      <div>
+        <h1>Inteligencia Inmobiliaria ZMG</h1>
+        <p>Compara plusvalía, seguridad, conectividad y precio por m² antes de invertir.</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="sql.html" class="btn">+ Publicar / Gestionar Propiedad</a>
+        <a href="planes.html" class="btn sec">Mejorar Plan</a>
+      </div>
+    </div>
+
+    <div id="aviso-global" class="aviso"></div>
+
+    <!-- KPIs Generales -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Precio Promedio m² ZMG</div>
+        <div class="kpi-value" id="kpi-m2">--</div>
+        <div class="kpi-sub">Calculado en tiempo real</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Zona #1 en Score UrValue</div>
+        <div class="kpi-value" id="kpi-top-zona">--</div>
+        <div class="kpi-sub" id="kpi-top-score">Cargando ranking...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Zonas Analizadas</div>
+        <div class="kpi-value" id="kpi-total-zonas">--</div>
+        <div class="kpi-sub">Área Metropolitana de Guadalajara</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Propiedades Activas</div>
+        <div class="kpi-value" id="kpi-total-props">--</div>
+        <div class="kpi-sub">Disponibles en catálogo</div>
+      </div>
+    </div>
+
+    <!-- Comparador Interactivo de Zonas -->
+    <section class="section-card">
+      <h2 class="section-title">Comparador Cara a Cara de Zonas</h2>
+      <p class="section-desc">Selecciona dos zonas para contrastar sus índices urbanos, plusvalía y valor por metro cuadrado.</p>
+
+      <div class="compare-selectors">
+        <div>
+          <label for="select-zona-a" style="margin-top:0;">Zona A</label>
+          <select id="select-zona-a"></select>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div>
+          <label for="select-zona-b" style="margin-top:0;">Zona B</label>
+          <select id="select-zona-b"></select>
+        </div>
+      </div>
+
+      <div class="compare-grid" id="comparador-resultado">
+        <div class="vacio">Cargando datos de zonas...</div>
+      </div>
+    </section>
+
+    <!-- Ranking Completo de Zonas -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>Ranking de Plusvalía y Calidad Urbana</span>
+        <input type="text" id="filtro-zona" placeholder="Buscar colonia o municipio..." style="max-width:280px;" />
+      </div>
+      <p class="section-desc">Ordenado por el índice compuesto UrValue (seguridad, plusvalía, movilidad, servicios y áreas verdes).</p>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Zona / Colonia</th>
+              <th>Municipio</th>
+              <th>Score UrValue</th>
+              <th>Plusvalía</th>
+              <th>Seguridad</th>
+              <th>Precio / m²</th>
+              <th>Propiedades</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ranking-body">
+            <tr><td colspan="8" class="vacio">Cargando ranking...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Explorador de Oportunidades -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>Oportunidades Destacadas vs. Promedio de Zona</span>
+        <select id="filtro-municipio-prop" style="max-width:240px;">
+          <option value="">Todos los municipios</option>
+        </select>
+      </div>
+      <p class="section-desc">Detectamos automáticamente propiedades cuyo precio está por debajo del promedio de su zona.</p>
+
+      <div class="props-grid" id="grid-propiedades">
+        <div class="vacio">Cargando propiedades...</div>
+      </div>
+    </section>
   </main>
 
   <script src="js/auth.js"></script>
@@ -18,6 +266,229 @@
   <script>
     requerirAuth();
     renderNavbar("inicio");
+
+    let zonasData = [];
+    let propiedadesData = [];
+
+    const formatoMXN = (num) => new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      maximumFractionDigits: 0
+    }).format(num || 0);
+
+    async function cargarTodo() {
+      try {
+        const [resZonas, resProps] = await Promise.all([
+          fetch("/api/mercado/zonas"),
+          fetch("/api/mercado/propiedades-detalle")
+        ]);
+
+        if (!resZonas.ok) throw new Error("No se pudo cargar el ranking de zonas");
+        zonasData = await resZonas.json();
+        propiedadesData = resProps.ok ? await resProps.json() : [];
+
+        actualizarKPIs();
+        inicializarComparador();
+        renderTablaRanking(zonasData);
+        inicializarPropiedades();
+      } catch (err) {
+        const aviso = document.getElementById("aviso-global");
+        aviso.className = "aviso error";
+        aviso.textContent = "Asegúrate de haber ejecutado views.sql en PostgreSQL. Detalle: " + err.message;
+      }
+    }
+
+    function actualizarKPIs() {
+      document.getElementById("kpi-total-zonas").textContent = zonasData.length;
+      document.getElementById("kpi-total-props").textContent = propiedadesData.length;
+
+      const zonasConM2 = zonasData.filter(z => z.precio_m2_promedio > 0);
+      const promM2 = zonasConM2.length
+        ? zonasConM2.reduce((acc, z) => acc + z.precio_m2_promedio, 0) / zonasConM2.length
+        : 0;
+      document.getElementById("kpi-m2").textContent = promM2 > 0 ? `${formatoMXN(promM2)} / m²` : "Sin datos";
+
+      if (zonasData.length > 0) {
+        const top = zonasData[0];
+        document.getElementById("kpi-top-zona").textContent = top.zona;
+        document.getElementById("kpi-top-score").textContent = `${top.municipio} · Score ${top.score_general.toFixed(1)}/100`;
+      }
+    }
+
+    function inicializarComparador() {
+      const selA = document.getElementById("select-zona-a");
+      const selB = document.getElementById("select-zona-b");
+
+      if (zonasData.length === 0) {
+        document.getElementById("comparador-resultado").innerHTML = `<div class="vacio">No hay zonas registradas en la base de datos.</div>`;
+        return;
+      }
+
+      const opciones = zonasData.map((z, idx) =>
+        `<option value="${idx}">${z.zona} (${z.municipio}) — Score ${z.score_general.toFixed(1)}</option>`
+      ).join("");
+
+      selA.innerHTML = opciones;
+      selB.innerHTML = opciones;
+      if (zonasData.length > 1) selB.selectedIndex = 1;
+
+      selA.addEventListener("change", renderComparador);
+      selB.addEventListener("change", renderComparador);
+      renderComparador();
+    }
+
+    function crearTarjetaZona(z, otra, esAlt) {
+      const ganaScore = z.score_general >= otra.score_general;
+      const barraClase = esAlt ? "bar-fill alt" : "bar-fill";
+
+      const metricas = [
+        { label: "Plusvalía", val: z.plusvalia },
+        { label: "Seguridad", val: z.seguridad },
+        { label: "Movilidad", val: z.movilidad },
+        { label: "Servicios Públicos", val: z.servicios_publicos },
+        { label: "Áreas Verdes", val: z.areas_verdes }
+      ];
+
+      return `
+        <div class="zone-box ${ganaScore ? 'winner' : ''}">
+          <div class="zone-header">
+            <div>
+              <span style="font-size:0.78rem; color:#a8a29e; text-transform:uppercase;">${z.municipio} · CP ${z.codigo_postal || 'N/A'}</span>
+              <h3 style="margin:4px 0 0 0; font-size:1.3rem;">${z.zona}</h3>
+            </div>
+            <div class="zone-score-pill">Score: ${z.score_general.toFixed(1)}</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; background:#1c1917; padding:10px; border-radius:8px;">
+            <div>
+              <div style="font-size:0.75rem; color:#a8a29e;">Precio / m²</div>
+              <div style="font-weight:700; font-size:1.05rem;">${z.precio_m2_promedio > 0 ? formatoMXN(z.precio_m2_promedio) : 'N/D'}</div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#a8a29e;">Ticket Promedio</div>
+              <div style="font-weight:700; font-size:1.05rem;">${z.precio_promedio > 0 ? formatoMXN(z.precio_promedio) : 'N/D'}</div>
+            </div>
+          </div>
+
+          ${metricas.map(m => `
+            <div class="metric-row">
+              <div class="metric-top">
+                <span style="color:#a8a29e;">${m.label}</span>
+                <strong>${m.val.toFixed(1)} / 100</strong>
+              </div>
+              <div class="bar-bg">
+                <div class="${barraClase}" style="width:${Math.min(100, Math.max(0, m.val))}%"></div>
+              </div>
+            </div>
+          `).join("")}
+
+          <div class="infra-pills">
+            <span class="pill">Escuelas: <strong>${z.escuelas}</strong></span>
+            <span class="pill">Hospitales: <strong>${z.hospitales}</strong></span>
+            <span class="pill">Parques: <strong>${z.parques}</strong></span>
+            <span class="pill">Transporte: <strong>${z.estaciones_transporte}</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparador() {
+      const idxA = parseInt(document.getElementById("select-zona-a").value, 10);
+      const idxB = parseInt(document.getElementById("select-zona-b").value, 10);
+      const zonaA = zonasData[idxA];
+      const zonaB = zonasData[idxB];
+      if (!zonaA || !zonaB) return;
+
+      document.getElementById("comparador-resultado").innerHTML =
+        crearTarjetaZona(zonaA, zonaB, false) + crearTarjetaZona(zonaB, zonaA, true);
+    }
+
+    function renderTablaRanking(lista) {
+      const tbody = document.getElementById("tabla-ranking-body");
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="vacio">No se encontraron zonas con ese filtro.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = lista.map(z => `
+        <tr>
+          <td><strong style="color:#facc15;">#${z.ranking_general || '-'}</strong></td>
+          <td><strong>${z.zona}</strong></td>
+          <td>${z.municipio}</td>
+          <td><strong>${z.score_general.toFixed(1)}</strong> / 100</td>
+          <td>${z.plusvalia.toFixed(1)}</td>
+          <td>${z.seguridad.toFixed(1)}</td>
+          <td>${z.precio_m2_promedio > 0 ? formatoMXN(z.precio_m2_promedio) : 'N/D'}</td>
+          <td>${z.total_propiedades}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("filtro-zona").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase();
+      const filtradas = zonasData.filter(z =>
+        z.zona.toLowerCase().includes(q) || z.municipio.toLowerCase().includes(q)
+      );
+      renderTablaRanking(filtradas);
+    });
+
+    function inicializarPropiedades() {
+      const selMun = document.getElementById("filtro-municipio-prop");
+      const municipios = [...new Set(propiedadesData.map(p => p.municipio).filter(Boolean))];
+      municipios.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        selMun.appendChild(opt);
+      });
+
+      selMun.addEventListener("change", () => {
+        const mun = selMun.value;
+        const filtradas = mun ? propiedadesData.filter(p => p.municipio === mun) : propiedadesData;
+        renderPropiedades(filtradas);
+      });
+
+      renderPropiedades(propiedadesData);
+    }
+
+    function renderPropiedades(lista) {
+      const grid = document.getElementById("grid-propiedades");
+      if (!lista.length) {
+        grid.innerHTML = `<div class="vacio">No hay propiedades registradas todavía.</div>`;
+        return;
+      }
+
+      grid.innerHTML = lista.slice(0, 9).map(p => {
+        const diff = p.diferencia_vs_zona_pct || 0;
+        const esOportunidad = diff <= 0;
+        const badgeTexto = esOportunidad
+          ? `${Math.abs(diff).toFixed(1)}% debajo del promedio de zona`
+          : `+${diff.toFixed(1)}% sobre promedio de zona`;
+
+        return `
+          <div class="prop-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <span style="font-size:0.78rem; color:#a8a29e;">${p.zona} · ${p.municipio}</span>
+                <span class="badge-oportunidad ${esOportunidad ? 'badge-bajo' : 'badge-alto'}">${badgeTexto}</span>
+              </div>
+              <h3 style="margin:0 0 8px 0; font-size:1.05rem; color:#fafaf9;">${p.titulo}</h3>
+              <div style="font-size:1.35rem; font-weight:800; color:#facc15; margin-bottom:6px;">
+                ${formatoMXN(p.precio)}
+              </div>
+              <div style="font-size:0.84rem; color:#a8a29e; margin-bottom:12px;">
+                ${p.superficie_m2} m² · ${formatoMXN(p.precio_m2)}/m²
+              </div>
+            </div>
+            <div style="border-top:1px solid #292524; padding-top:10px; display:flex; justify-content:space-between; font-size:0.8rem; color:#a8a29e;">
+              <span>${p.inmobiliaria || p.agente || 'UrValue Verificado'}</span>
+              <span>★ ${p.total_favoritos} guardados</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    cargarTodo();
   </script>
 </body>
 </html>
